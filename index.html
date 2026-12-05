@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>PDF to Excel Converter</title>
+<link rel="preconnect" href="https://cdnjs.cloudflare.com">
+<style>
+:root{--bg:#0b1220;--panel:#111c2e;--panel2:#17243a;--text:#edf4ff;--muted:#9aabc3;--line:#293952;--accent:#55d6a7;--accent2:#36a8ff;--danger:#ff7c86}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;background:radial-gradient(ellipse at top,#172a43 0,#0b1220 58%);color:var(--text);min-height:100vh}
+header{max-width:1100px;margin:auto;padding:28px 22px 12px;display:flex;align-items:center;gap:13px}.logo{width:45px;height:45px;border-radius:13px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;color:#062018;font-weight:900;font-size:20px}header h1{font-size:21px;margin:0}header p{margin:3px 0 0;color:var(--muted);font-size:13px}
+main{max-width:900px;margin:30px auto;padding:0 20px 50px}.hero{text-align:center;margin-bottom:28px}.hero h2{font-size:clamp(27px,5vw,42px);margin:0 0 10px;letter-spacing:-1px}.hero h2 span{color:var(--accent)}.hero p{color:var(--muted);margin:0;line-height:1.6}
+.card{background:rgba(17,28,46,.94);border:1px solid var(--line);border-radius:22px;padding:25px;box-shadow:0 22px 65px #0004}
+.drop{border:2px dashed #49617d;border-radius:17px;padding:42px 18px;text-align:center;cursor:pointer;transition:.2s;background:#142238}.drop:hover,.drop.drag{border-color:var(--accent);background:#183044}.upload-icon{font-size:38px;margin-bottom:12px}.drop h3{margin:0 0 8px;font-size:19px}.drop p{color:var(--muted);margin:0 0 18px;font-size:14px}.btn{border:0;border-radius:11px;padding:12px 20px;font-weight:750;cursor:pointer;background:linear-gradient(100deg,var(--accent),#8be7c8);color:#06251b;font-size:14px}.btn:disabled{opacity:.45;cursor:not-allowed}.secondary{background:#24364e;color:var(--text);border:1px solid #3a506d}.file-info{display:none;margin-top:17px;padding:14px;background:#17263b;border:1px solid var(--line);border-radius:12px;align-items:center;justify-content:space-between;gap:12px}.file-name{font-weight:650;overflow-wrap:anywhere}.file-size{font-size:12px;color:var(--muted);margin-top:4px}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}.progress-wrap{display:none;margin-top:22px}.progress-head{display:flex;justify-content:space-between;gap:10px;font-size:13px;margin-bottom:9px}.progress{height:10px;background:#26364c;border-radius:99px;overflow:hidden}.bar{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .15s}.status{color:var(--muted);font-size:13px;margin-top:9px;line-height:1.5}.message{display:none;margin-top:16px;padding:13px 15px;border-radius:11px;font-size:13px;line-height:1.5}.message.error{display:block;background:#3b202c;color:#ffc4c9;border:1px solid #743644}.message.success{display:block;background:#15382f;color:#baf6dc;border:1px solid #28634f}
+.note{margin-top:20px;padding:15px 17px;border-radius:13px;background:#12283a;border:1px solid #24475d;color:#b9d7e8;font-size:13px;line-height:1.6}.features{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px}.feature{padding:15px;border:1px solid var(--line);border-radius:13px;background:#101b2c}.feature b{display:block;font-size:13px;margin-bottom:5px}.feature span{color:var(--muted);font-size:12px;line-height:1.45}
+footer{text-align:center;color:#71839c;font-size:12px;padding:10px 20px 30px}
+@media(max-width:650px){.features{grid-template-columns:1fr}.card{padding:17px}.drop{padding:32px 13px}.hero{margin-top:10px}header{padding-top:20px}}
+</style>
+</head>
+<body>
+<header><div class="logo">X</div><div><h1>PDF to Excel</h1><p>Fast · Private · Browser-based converter</p></div></header>
+<main>
+<section class="hero"><h2>Convert PDF to <span>Excel</span></h2><p>Turn PDF text and table-like content into an editable Excel workbook.<br>Your file stays on your device.</p></section>
+<section class="card">
+  <div class="drop" id="drop">
+    <div class="upload-icon">📄</div>
+    <h3>Drop your PDF file here</h3>
+    <p>or select a PDF from your device · Large files supported subject to device memory</p>
+    <button class="btn" id="chooseBtn" type="button">Choose PDF File</button>
+    <input id="fileInput" type="file" accept="application/pdf,.pdf" hidden>
+  </div>
+  <div class="file-info" id="fileInfo"><div><div class="file-name" id="fileName"></div><div class="file-size" id="fileSize"></div></div><button class="btn secondary" id="removeBtn" type="button">Remove</button></div>
+  <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:18px;padding:13px 15px;background:#14283a;border:1px solid #2b4a60;border-radius:12px">
+    <label style="display:flex;align-items:center;gap:9px;font-size:13px;font-weight:650;cursor:pointer"><input id="ocrToggle" type="checkbox" checked style="accent-color:#55d6a7;width:17px;height:17px"> Enable OCR for scanned/image-only pages</label>
+    <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:#c4d5e8">OCR language
+      <select id="ocrLang" style="background:#20334b;color:#edf4ff;border:1px solid #49617d;border-radius:8px;padding:8px">
+        <option value="ben+eng" selected>বাংলা + English</option>
+        <option value="eng">English</option>
+        <option value="ben">বাংলা</option>
+      </select>
+    </label>
+  </div>
+  <div class="actions"><button class="btn" id="convertBtn" disabled type="button">Convert to Excel</button><button class="btn secondary" id="cancelBtn" disabled type="button">Cancel</button></div>
+  <div class="progress-wrap" id="progressWrap"><div class="progress-head"><b id="progressLabel">Preparing…</b><span id="percent">0%</span></div><div class="progress"><div class="bar" id="bar"></div></div><div class="status" id="status">Please wait.</div></div>
+  <div class="message" id="message"></div>
+  <div class="note"><b>Privacy & large files:</b> PDF processing happens locally in your browser. Your PDF is not sent to a server. OCR language data is downloaded from a CDN when needed. 100MB+ files may need substantial RAM. For scanned/image-only PDFs, enable OCR above. OCR is slower and may need extra memory.</div>
+  <div class="features"><div class="feature"><b>🔒 Private processing</b><span>No PDF upload to a remote server.</span></div><div class="feature"><b>📚 Multi-page + OCR</b><span>Extract selectable text and recognize scanned pages.</span></div><div class="feature"><b>📊 XLSX download</b><span>Download and edit the extracted content in Excel.</span></div></div>
+</section>
+</main>
+<footer>PDF to Excel Converter · Runs in your browser</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+<script>
+pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+const $ = id => document.getElementById(id);
+let selectedFile = null, cancelled = false, busy = false;
+const input=$("fileInput"), drop=$("drop"), convertBtn=$("convertBtn");
+function sizeText(bytes){if(bytes<1024**2)return (bytes/1024).toFixed(1)+" KB";return (bytes/1024**2).toFixed(1)+" MB"}
+function showMessage(text,type){const el=$("message");el.textContent=text;el.className="message "+type}
+function clearMessage(){$("message").className="message";$("message").textContent=""}
+function setProgress(value,label,status){$("progressWrap").style.display="block";$("bar").style.width=value+"%";$("percent").textContent=Math.round(value)+"%";$("progressLabel").textContent=label;$("status").textContent=status}
+function selectFile(file){
+ if(!file)return;
+ if(!/\.pdf$/i.test(file.name)&&file.type!=="application/pdf"){showMessage("Please choose a PDF file.","error");return}
+ selectedFile=file;$("fileName").textContent=file.name;$("fileSize").textContent=sizeText(file.size);$("fileInfo").style.display="flex";convertBtn.disabled=false;clearMessage();$("progressWrap").style.display="none";
+}
+$("chooseBtn").onclick=()=>input.click();drop.onclick=e=>{if(e.target.id!=="chooseBtn")input.click()};
+input.onchange=()=>{selectFile(input.files[0]);input.value=""};
+$("removeBtn").onclick=()=>{selectedFile=null;$("fileInfo").style.display="none";convertBtn.disabled=true;clearMessage();$("progressWrap").style.display="none"};
+["dragenter","dragover"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add("drag")}));
+["dragleave","drop"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove("drag")}));
+drop.addEventListener("drop",e=>selectFile(e.dataTransfer.files[0]));
+$("cancelBtn").onclick=()=>{cancelled=true;$("status").textContent="Cancelling…"};
+function makeRows(items){
+ const sorted=items.filter(x=>x.str&&x.str.trim()).map(x=>({x:x.transform[4],y:x.transform[5],text:x.str.trim(),w:x.width||0})).sort((a,b)=>Math.abs(b.y-a.y)>3?b.y-a.y:a.x-b.x);
+ const lines=[];
+ for(const item of sorted){
+  let line=lines.find(l=>Math.abs(l.y-item.y)<=3);
+  if(!line){line={y:item.y,items:[]};lines.push(line)}
+  line.items.push(item);
+ }
+ lines.sort((a,b)=>b.y-a.y);
+ return lines.map(line=>{
+  line.items.sort((a,b)=>a.x-b.x);
+  const cells=[];let previous=null;
+  for(const it of line.items){
+   if(previous && it.x-(previous.x+previous.w)>22) cells.push("");
+   cells.push(it.text);previous=it;
+  }
+  return cells;
+ }).filter(r=>r.some(c=>c!==""));
+}
+function makeOcrRows(ocrData){
+ const lines=(ocrData.lines||[]).map(line=>(line.text||"").trim()).filter(Boolean);
+ return lines.map((line,i)=>[i+1,line]);
+}
+async function convert(){
+ if(!selectedFile||busy)return;
+ busy=true;cancelled=false;convertBtn.disabled=true;$("cancelBtn").disabled=false;clearMessage();setProgress(0,"Reading PDF…","Opening file locally in your browser.");
+ let pdf=null, ocrWorker=null, ocrUsed=false, totalLines=0;
+ try{
+  const data=await selectedFile.arrayBuffer();
+  if(cancelled)throw new Error("Conversion cancelled.");
+  pdf=await pdfjsLib.getDocument({data, disableAutoFetch:true, isEvalSupported:false}).promise;
+  const workbook=XLSX.utils.book_new();const all=[];
+  const useOCR=$("ocrToggle").checked;
+  const language=$("ocrLang").value;
+  for(let pageNo=1;pageNo<=pdf.numPages;pageNo++){
+   if(cancelled)throw new Error("Conversion cancelled.");
+   const page=await pdf.getPage(pageNo);
+   const content=await page.getTextContent({includeMarkedContent:false});
+   let lines=makeRows(content.items);
+   let pageRows=[];
+   if(lines.length){
+    pageRows=lines.map((r,i)=>[i+1,r.join(" | ")]);
+   }else if(useOCR){
+    if(!ocrWorker){
+     setProgress(Math.max(1,((pageNo-1)/pdf.numPages)*90),"Starting OCR…","Downloading OCR language data ("+language+"). This may take a few minutes the first time.");
+     ocrWorker=await Tesseract.createWorker(language,1,{logger:m=>{
+      if(m.status==="recognizing text"){
+       const pct= Math.max(0,Math.min(99,Math.round((m.progress||0)*100)));
+       $("status").textContent="OCR is recognizing page "+pageNo+"… "+pct+"%";
+      }else if(m.status){
+       $("status").textContent="OCR: "+m.status;
+      }
+     }});
+    }
+    ocrUsed=true;
+    const viewport=page.getViewport({scale:1.7});
+    const canvas=document.createElement("canvas");
+    canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
+    const ctx=canvas.getContext("2d",{willReadFrequently:true});
+    await page.render({canvasContext:ctx,viewport}).promise;
+    setProgress(Math.max(1,((pageNo-1)/pdf.numPages)*90),"OCR page "+pageNo+" of "+pdf.numPages,"Recognizing scanned page "+pageNo+" using "+language+".");
+    const result=await ocrWorker.recognize(canvas);
+    pageRows=makeOcrRows(result.data);
+    canvas.width=1;canvas.height=1;
+   }
+   if(pageRows.length){
+    const ws=XLSX.utils.aoa_to_sheet([["Line","Extracted text"],...pageRows]);
+    ws["!cols"]=[{wch:9},{wch:100}];
+    XLSX.utils.book_append_sheet(workbook,ws,("Page "+pageNo).slice(0,31));
+    pageRows.forEach(r=>all.push([pageNo,...r]));
+    totalLines+=pageRows.length;
+   }
+   const pct=10+(pageNo/pdf.numPages)*85;
+   setProgress(pct,"Processing page "+pageNo+" of "+pdf.numPages,"Processed "+pageNo+" / "+pdf.numPages+" pages.");
+   await new Promise(resolve=>setTimeout(resolve,0));
+  }
+  if(cancelled)throw new Error("Conversion cancelled.");
+  if(!all.length)throw new Error("No text could be recognized. The PDF may be blank, damaged, or too low-resolution. Try a clearer scan.");
+  const summary=XLSX.utils.aoa_to_sheet([["Page","Line","Extracted text"],...all]);
+  summary["!cols"]=[{wch:10},{wch:10},{wch:100}];
+  XLSX.utils.book_append_sheet(workbook,summary,"All Pages");
+  const safeName=selectedFile.name.replace(/\.pdf$/i,"").replace(/[\\/:*?"<>|]/g,"_");
+  setProgress(98,"Creating Excel file…","Preparing your .xlsx download.");
+  XLSX.writeFile(workbook,safeName+".xlsx",{compression:true});
+  setProgress(100,"Completed","Finished "+pdf.numPages+" pages and extracted "+totalLines+" text lines. Your Excel download should begin automatically.");
+  showMessage("Success! Your Excel workbook has been created."+(ocrUsed?" OCR was used on scanned pages.":"")+" Check your Downloads folder.","success");
+ }catch(err){
+  showMessage(err.message||"Something went wrong while converting the PDF.","error");
+  $("status").textContent="Try again with OCR enabled, a clearer scan, or a device with more available memory.";
+  if(err.name==="PasswordException")showMessage("This PDF is password-protected. Please unlock it and try again.","error");
+ }finally{
+  if(ocrWorker){try{await ocrWorker.terminate()}catch(e){}}
+  if(pdf){try{await pdf.destroy()}catch(e){}}
+  busy=false;convertBtn.disabled=!selectedFile;$("cancelBtn").disabled=true;
+ }
+}
+convertBtn.onclick=convert;
+</script>
+</body>
+</html>
